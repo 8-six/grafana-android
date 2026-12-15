@@ -1,0 +1,76 @@
+name: Nightly
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-read-only: "true"
+
+      - name: Version
+        run: |
+          sha=$(git rev-parse --short=7 HEAD)
+          echo "SHORT_SHA=$sha" >> "$GITHUB_ENV"
+          echo "GRAFT_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "GRAFT_VERSION_NAME=nightly-$(date -u +%Y%m%d)-$sha" >> "$GITHUB_ENV"
+
+      - name: Decode keystore (optional)
+        run: .github/scripts/decode-keystore.sh --optional
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Check and build
+        run: ./gradlew quality unitTest :app:assembleNightly
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Collect APKs
+        run: .github/scripts/collect-apks.sh nightly "$GRAFT_VERSION_NAME"
+
+      - name: Publish rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(git rev-parse -q --verify "refs/tags/nightly" || true)
+
+          {
+            echo "Nightly build of \`main\` at $SHORT_SHA ($GRAFT_VERSION_NAME, code $GRAFT_VERSION_CODE)."
+            echo
+            echo "Installs beside the stable app as **Graft Nightly** (\`io.github.eightsix.graft.nightly\`)."
+            echo
+            .github/scripts/release-notes.sh "${prev:+$prev..}HEAD"
+          } > notes.md
+
+          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+          gh release create nightly dist/* \
+            --prerelease --latest=false --target "$(git rev-parse HEAD)" \
+            --title "Graft Nightly $GRAFT_VERSION_NAME" --notes-file notes.md

@@ -1,0 +1,27 @@
+config:
+  validation: true
+  warningsAsErrors: true
+
+comments:
+  # Comments explain why, not what. See AGENTS.md, "Anti-slop policy".
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
+  UndocumentedPublicProperty:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  FunctionNameMaxLength:
+    # Test names are sentences in backticks.
+    excludes: ["**/test/**", "**/androidTest/**"]
+
+style:
+  UnusedPrivateFunction:
+    ignoreAnnotated: ["Preview"]
+  MagicNumber:
+    ignoreAnnotated: ["Preview"]
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true

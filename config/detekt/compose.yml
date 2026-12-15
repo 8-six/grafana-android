@@ -1,0 +1,3 @@
+Compose:
+  ModifierMissing:
+    checkModifiersForVisibility: only_public

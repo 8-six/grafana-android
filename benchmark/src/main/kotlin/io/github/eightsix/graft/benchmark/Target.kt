@@ -1,0 +1,26 @@
+package io.github.eightsix.graft.benchmark
+
+import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.Until
+
+// benchmarkRelease and nonMinifiedRelease keep the release application id.
+internal const val TARGET_PACKAGE = "io.github.eightsix.graft"
+
+private const val START_LIST = "start_list"
+private const val WAIT_MS = 5_000L
+
+internal fun MacrobenchmarkScope.scrollStartList() {
+    device.wait(Until.hasObject(By.res(START_LIST)), WAIT_MS)
+
+    val list = device.findObject(By.res(START_LIST)) ?: error("No view with resource id $START_LIST")
+
+    list.setGestureMargin(device.displayWidth / GESTURE_MARGIN_DIVISOR)
+    list.fling(Direction.DOWN)
+    device.waitForIdle()
+    list.fling(Direction.UP)
+    device.waitForIdle()
+}
+
+private const val GESTURE_MARGIN_DIVISOR = 5

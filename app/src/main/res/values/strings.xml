@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Graft</string>
+    <string name="start_title">Welcome to Graft</string>
+    <string name="start_subtitle">These sections are on the way.</string>
+    <string name="start_section_dashboards">Dashboards</string>
+    <string name="start_section_explore">Explore</string>
+    <string name="start_section_alerting">Alerting</string>
+    <string name="start_section_servers">Servers</string>
+    <string name="start_section_selected">Selected</string>
+</resources>
