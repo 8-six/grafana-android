@@ -30,7 +30,7 @@ and the regression procedure.
   before you claim a speed-up in pure logic.
 - A performance claim in a commit or pull request MUST name the benchmark, the device, and the
   numbers before and after.
-- A `perf` commit MUST record the numbers in `docs/performance.md`.
+- A `perf` commit MUST record the numbers in `.agents/docs/performance.md`.
 
 ## Macrobenchmark module
 
@@ -97,4 +97,4 @@ Use a test device without the user's real Grafana servers.
 - [ ] Physical device, charged, idle; never an emulator.
 - [ ] Journeys shared between benchmarks and the profile generator.
 - [ ] Startup journeys only in the startup profile.
-- [ ] Numbers, device and commit recorded in `docs/performance.md`.
+- [ ] Numbers, device and commit recorded in `.agents/docs/performance.md`.

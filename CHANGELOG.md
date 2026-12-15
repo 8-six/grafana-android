@@ -8,6 +8,7 @@ All notable changes to Graft. Versions follow [semantic versioning](https://semv
 ### Added
 
 - Project skeleton: start screen, Material 3 theme, OkHttp client, Metro graph.
+- Launcher icon with the Grafana logo and a monochrome layer for themed icons and icon packs.
 
 ### Technical
 

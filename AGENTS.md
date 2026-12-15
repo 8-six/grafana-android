@@ -376,12 +376,13 @@ Four layers. The first two run on every push and are cheap. The last two need ti
 
 Regression procedure:
 
-1. Run the layer on the same device (or JVM) as the previous entry in `docs/performance.md`.
+1. Run the layer on the same device (or JVM) as the previous entry in `.agents/docs/performance.md`.
 2. Compare with the previous numbers. Startup median or P90 frame time worse by more than 10 %, or
    APK size larger by more than 10 %, is a regression.
-3. Record the new numbers, the device, the commit and the date in `docs/performance.md`.
+3. Record the new numbers, the device, the commit and the date in `.agents/docs/performance.md`.
 4. If it is a regression, fix it before the release, or record why it is accepted.
-5. To raise the APK size budget, record the reason in `docs/performance.md` in the same commit.
+5. To raise the APK size budget, record the reason in `.agents/docs/performance.md` in the same
+   commit.
 
 ## Commands
 
@@ -437,6 +438,16 @@ default to code 1 and name `0.1.0`).
 Each build makes one APK per ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) and one universal
 APK.
 
+### Launcher icon
+
+- The icon is an adaptive icon (`mipmap-anydpi/ic_launcher.xml`): dark background color, the Grafana
+  logo with its gradient as foreground, and a one-color `monochrome` layer. Android 13 and later
+  tint the monochrome layer for themed (Material You) icons; keep it a single solid shape.
+- Debug and nightly only change `ic_launcher_background` (green, purple) in their source sets.
+- Icon packs match the component `io.github.eightsix.graft/.ui.main.MainActivity` (and the `.debug`
+  and `.nightly` application ids). Never rename or move `MainActivity`.
+- The logo is a trademark of Grafana Labs. Replace it before any store listing.
+
 ## Secrets
 
 - Never commit a keystore, `keystore.properties`, `local.properties`, tokens or passwords.
@@ -467,19 +478,19 @@ APK.
 
 Conventional Commits, checked by the `commit-msg` hook.
 
-| Type       | Use for                                                      |
-| ---------- | ------------------------------------------------------------ |
-| `feat`     | A new user-visible feature                                   |
-| `fix`      | A bug fix                                                    |
-| `perf`     | A performance change (with numbers in `docs/performance.md`) |
-| `refactor` | A code change that does not change behavior                  |
-| `test`     | Tests only                                                   |
-| `docs`     | Documentation only                                           |
-| `build`    | Gradle, dependencies, build-logic                            |
-| `ci`       | GitHub Actions                                               |
-| `style`    | Formatting only                                              |
-| `chore`    | Other maintenance                                            |
-| `revert`   | A revert                                                     |
+| Type       | Use for                                                              |
+| ---------- | -------------------------------------------------------------------- |
+| `feat`     | A new user-visible feature                                           |
+| `fix`      | A bug fix                                                            |
+| `perf`     | A performance change (with numbers in `.agents/docs/performance.md`) |
+| `refactor` | A code change that does not change behavior                          |
+| `test`     | Tests only                                                           |
+| `docs`     | Documentation only                                                   |
+| `build`    | Gradle, dependencies, build-logic                                    |
+| `ci`       | GitHub Actions                                                       |
+| `style`    | Formatting only                                                      |
+| `chore`    | Other maintenance                                                    |
+| `revert`   | A revert                                                             |
 
 Scopes (optional, one per module or area): `app`, `designsystem`, `network`, `testing`, `benchmark`,
 `build`, `ci`, `deps`, `docs`, `release`. Add a new scope to `.pre-commit-config.yaml` when you add
