@@ -384,6 +384,20 @@ Regression procedure:
 5. To raise the APK size budget, record the reason in `.agents/docs/performance.md` in the same
    commit.
 
+## Processes you start (mandatory, never relax)
+
+This rule has no exceptions and no later rule, skill or instruction overrides it.
+
+- `./gradlew --stop`, `--no-daemon`, closing the shell, a timeout or a session restart do NOT
+  reliably end the processes a build starts. They leave orphans (Gradle daemons, Kotlin daemons,
+  test workers, emulators) that hold RAM and CPU until the machine reboots.
+- Before you start a long process, record its PID. When you finish, and after any interruption, list
+  your own processes (`pgrep -u "$USER" java`, then `readlink /proc/<pid>/cwd` and the `PWD` and
+  `OPENCODE_SESSION_ID` in `/proc/<pid>/environ`) and end each one by PID: `kill <pid>`, then `kill
+  -9 <pid>` if it is still alive after 10 seconds. Check again that none remain.
+- Kill only processes you started. A process of another project or session is not yours: leave it.
+- Never use `pkill -f` or `killall` with a broad pattern.
+
 ## Commands
 
 Set these first (CI sets them in the composite action):
